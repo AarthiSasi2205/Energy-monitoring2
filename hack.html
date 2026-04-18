@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Energy Monitor</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin: 0;
+    background: #0f172a;
+    color: white;
+    font-family: Arial;
+}
+
+/* CENTER FORM */
+.center {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* FORM BOX */
+.container {
+    background: #1e293b;
+    padding: 30px;
+    border-radius: 10px;
+    width: 320px;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 5px;
+    border: none;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #22c55e;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+/* DASHBOARD */
+.dashboard {
+    display: none;
+}
+
+.main {
+    display: flex;
+    height: 100vh;
+}
+
+.left {
+    width: 70%;
+    padding: 20px;
+}
+
+.right {
+    width: 30%;
+    background: #111827;
+    padding: 20px;
+}
+
+.cards {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 10px;
+    flex: 1;
+    text-align: center;
+}
+
+.box {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+}
+
+.alert {
+    color: red;
+    font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<!-- PAGE 1 -->
+<div id="page1" class="center">
+    <div class="container">
+        <h2>⚡ Energy Monitor</h2>
+
+        <input type="text" id="phone" placeholder="Phone Number">
+        <input type="email" id="email" placeholder="Email ID">
+        <input type="text" id="eb" placeholder="EB Number">
+
+        <button onclick="showDashboard()">Continue</button>
+    </div>
+</div>
+
+<!-- PAGE 2 -->
+<div id="page2" class="dashboard">
+
+    <div class="main">
+
+        <!-- LEFT SIDE -->
+        <div class="left">
+            <h2>⚡ Energy Dashboard</h2>
+
+            <div class="cards">
+                <div class="card">Voltage<br><span id="voltage"></span> V</div>
+                <div class="card">Current<br><span id="current"></span> A</div>
+                <div class="card">Power<br><span id="power"></span> W</div>
+                <div class="card">Energy<br><span id="energy"></span> kWh</div>
+            </div>
+
+            <canvas id="chart"></canvas>
+        </div>
+
+        <!-- RIGHT SIDE -->
+        <div class="right">
+
+            <div class="box">
+                <h3>👤 User Info</h3>
+                <p id="user"></p>
+            </div>
+
+            <div class="box">
+                <h3>💰 Billing</h3>
+                <p>Rate: ₹6 / unit</p>
+                <p id="bill"></p>
+            </div>
+
+            <div class="box">
+                <h3>⏰ Peak Usage</h3>
+                <p id="peak"></p>
+            </div>
+
+            <div class="box alert" id="alert"></div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function showDashboard() {
+
+    let phone = document.getElementById("phone").value;
+    let email = document.getElementById("email").value;
+    let eb = document.getElementById("eb").value;
+
+    if(phone === "" || email === "" || eb === ""){
+        alert("Please fill all fields!");
+        return;
+    }
+
+    // Hide Page 1
+    document.getElementById("page1").style.display = "none";
+
+    // Show Page 2
+    document.getElementById("page2").style.display = "block";
+
+    // Show user info
+    document.getElementById("user").innerText =
+        "Phone: " + phone + "\nEmail: " + email + "\nEB: " + eb;
+
+    // Simulated values
+    let voltage = 230;
+    let current = Math.random() * 5;
+    let power = voltage * current;
+    let energy = power / 1000;
+
+    document.getElementById("voltage").innerText = voltage.toFixed(2);
+    document.getElementById("current").innerText = current.toFixed(2);
+    document.getElementById("power").innerText = power.toFixed(2);
+    document.getElementById("energy").innerText = energy.toFixed(2);
+
+    // Graph Data
+    let labels = [];
+    let data = [];
+
+    for (let i = 0; i < 12; i++) {
+        let p = 800 + Math.random() * 700;
+        labels.push("T" + i);
+        data.push(p);
+    }
+
+    // Add anomaly
+    data[7] = 2500;
+
+    // Peak
+    let peakVal = Math.max(...data);
+    let peakIndex = data.indexOf(peakVal);
+
+    document.getElementById("peak").innerText =
+        "Time T" + peakIndex + " (" + peakVal + " W)";
+
+    // Billing
+    let totalEnergy = data.reduce((a,b)=>a+b,0)/1000;
+    let bill = totalEnergy * 6;
+
+    document.getElementById("bill").innerText =
+        "Estimated Monthly Bill: ₹" + bill.toFixed(2);
+
+    // Alert
+    if (peakVal > 2000) {
+        document.getElementById("alert").innerText =
+            "⚠️ Abnormal Energy Consumption Detected!";
+    }
+
+    // Chart
+    new Chart(document.getElementById("chart"), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Power Consumption",
+                data: data,
+                borderWidth: 2
+            }]
+        }
+    });
+}
+
+</script>
+
+</body>
+</html>
